@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - CampusCare</title>
+    <!-- We reuse the adminPortal CSS for consistent dashboard design -->
+    <link rel="stylesheet" href="/adminPortal.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>Staff Panel</h2>
+        <ul>
+            <li><a href="#" onclick="showSection('tasks')" class="active" id="nav-tasks"><i class="fa-solid fa-list-check"></i> My Tasks</a></li>
+            <li><a href="#" onclick="showSection('profile')" id="nav-profile"><i class="fa-solid fa-user"></i> My Profile</a></li>
+            <li><a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="portal-title">CampusCare - Staff Dashboard</h1>
+
+        <div id="section-tasks" class="section active">
+            <div class="card">
+                <h3>Assigned Complaints</h3>
+                <table id="staffComplaintsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Type</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: PROFILE -->
+        <div id="section-profile" class="section">
+            <div class="card">
+                <h3>My Profile</h3>
+                <div style="margin-bottom: 20px; font-size: 16px; line-height: 1.8;">
+                    <p><strong>Name:</strong> <span id="profName">...</span></p>
+                    <p><strong>Contact Number:</strong> <span id="profContact">...</span></p>
+                    <p><strong>Work / Role:</strong> <span id="profWork">...</span></p>
+                    <p><strong>Overall Rating:</strong> <span id="profRating" style="font-size: 20px; color: #f39c12; font-weight: bold;">...</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REASON/REVIEW ALERT MODAL -->
+    <div id="alertModal" class="modal" style="display:none; position:fixed; z-index:2; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background-color:#fff; margin:15% auto; padding:20px; border:1px solid #888; width:80%; max-width:400px; border-radius:8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h3 id="alertTitle" style="margin-top:0;"><i class="fa-solid fa-circle-info"></i> Alert</h3>
+            <p id="alertText" style="margin:15px 0; color:#333; line-height:1.5; background:#f9f9f9; padding:10px; border-left:3px solid #ccc;"></p>
+            <div style="text-align:right;">
+                <button onclick="document.getElementById('alertModal').style.display='none'" style="background:#3498db; color:white; border:none; padding:8px 20px; border-radius:4px; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECTION REASON PROMPT MODAL -->
+    <div id="rejectionPromptModal" class="modal" style="display:none; position:fixed; z-index:2; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background-color:#fff; margin:15% auto; padding:20px; border:1px solid #888; width:80%; max-width:400px; border-radius:8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top:0; color:#333;">Reject Complaint</h3>
+            <p style="margin-bottom:10px; color:#555;">Please enter a reason for rejection:</p>
+            <textarea id="rejectionReasonInput" rows="3" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit; resize:vertical; margin-bottom:15px;"></textarea>
+            <div style="text-align:right;">
+                <button id="cancelRejectionBtn" style="background:#e74c3c; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer; margin-right:10px;">Cancel</button>
+                <button id="submitRejectionBtn" style="background:#2ecc71; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchComplaints();
+            fetchProfile();
+        });
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`section-${id}`).classList.add('active');
+            document.querySelectorAll('.sidebar ul li a').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${id}`).classList.add('active');
+        }
+
+        function fetchProfile() {
+            fetch('/api/staff/my-profile')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('profName').innerText = data.name || 'N/A';
+                    document.getElementById('profContact').innerText = data.contact_number || 'N/A';
+                    document.getElementById('profWork').innerText = data.work || 'N/A';
+                    document.getElementById('profRating').innerText = data.overall_rating ? parseFloat(data.overall_rating).toFixed(1) + ' / 5' : 'No ratings yet';
+                })
+                .catch(err => console.error(err));
+        }
+
+        function showAlert(title, text, color) {
+            document.getElementById('alertTitle').innerHTML = `<i class="fa-solid fa-circle-info"></i> ${title}`;
+            document.getElementById('alertTitle').style.color = color;
+            const textEl = document.getElementById('alertText');
+            textEl.innerHTML = text;
+            textEl.style.borderLeft = `3px solid ${color}`;
+            document.getElementById('alertModal').style.display = 'block';
+        }
+
+        function fetchComplaints() {
+            fetch('/api/staff/complaints')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector('#staffComplaintsTable tbody');
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No complaints assigned.</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(c => {
+                        const tr = document.createElement('tr');
+
+                        let statusDrop;
+                        if (c.status === 'Done' || c.status === 'Rejected') {
+                            statusDrop = `<span class="status-${c.status.toLowerCase()}">${c.status}</span>`;
+                            if (c.status === 'Rejected' && c.rejection_reason) {
+                                const safeReason = c.rejection_reason.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                                statusDrop += `<br><small style="color:red; cursor:pointer;" onclick="showAlert('Rejection Reason', '${safeReason}', '#c0392b')"><i class="fa-solid fa-circle-info"></i> Reason</small>`;
+                            }
+                        } else {
+                            statusDrop = `
+                            <select onchange="updateStatus(${c.id}, this.value, '${c.status}')">
+                                <option value="Assigned" ${c.status === 'Assigned' ? 'selected' : ''}>Assigned</option>
+                                <option value="Done" ${c.status === 'Done' ? 'selected' : ''}>Done</option>
+                                <option value="Rejected" ${c.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                            </select>
+                            `;
+                        }
+
+                        let feedbackHtml = '-';
+                        if (c.status === 'Done' && c.rating) {
+                            const safeReview = c.review ? c.review.replace(/'/g, "\\'").replace(/"/g, '&quot;') : 'No comments provided.';
+                            feedbackHtml = `
+                                <span style="color:#f39c12; font-size:16px;">${'★'.repeat(c.rating)}${'☆'.repeat(5-c.rating)}</span><br>
+                                <small style="color:#3498db; cursor:pointer;" onclick="showAlert('Student Review', '${safeReview}', '#3498db')"><i class="fa-solid fa-comment"></i> View</small>
+                            `;
+                        }
+
+                        tr.innerHTML = `
+                        <td>#${c.id}</td>
+                        <td>${c.student_name} (${c.student_roll})</td>
+                        <td>${c.type}</td>
+                        <td>${c.title}</td>
+                        <td>${c.description}</td>
+                        <td>${new Date(c.created_date).toLocaleDateString()}</td>
+                        <td>${statusDrop}</td>
+                        <td>${feedbackHtml}</td>
+                    `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        let pendingRejectionStatusUpdate = null;
+
+        function updateStatus(complaintId, newStatus, oldStatus) {
+            if (newStatus === 'Rejected') {
+                pendingRejectionStatusUpdate = { complaintId, newStatus };
+                document.getElementById('rejectionReasonInput').value = '';
+                document.getElementById('rejectionPromptModal').style.display = 'block';
+                return;
+            }
+            
+            submitStatusUpdate(complaintId, newStatus, null);
+        }
+
+        function submitStatusUpdate(complaintId, status, rejection_reason) {
+            fetch('/api/staff/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ complaintId, status, rejection_reason })
+            }).then(res => {
+                if(!res.ok) {
+                    res.text().then(text => alert(text));
+                }
+                fetchComplaints();
+            });
+        }
+
+        document.getElementById('cancelRejectionBtn').addEventListener('click', () => {
+            document.getElementById('rejectionPromptModal').style.display = 'none';
+            pendingRejectionStatusUpdate = null;
+            fetchComplaints(); // Reset dropdown
+        });
+
+        document.getElementById('submitRejectionBtn').addEventListener('click', () => {
+            const reason = document.getElementById('rejectionReasonInput').value.trim();
+            if (!reason) {
+                alert("Reason cannot be empty.");
+                return;
+            }
+            document.getElementById('rejectionPromptModal').style.display = 'none';
+            if (pendingRejectionStatusUpdate) {
+                submitStatusUpdate(pendingRejectionStatusUpdate.complaintId, pendingRejectionStatusUpdate.newStatus, reason);
+                pendingRejectionStatusUpdate = null;
+            }
+        });
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const rejectionModal = document.getElementById('rejectionPromptModal');
+            const alertModal = document.getElementById('alertModal');
+            if (event.target == rejectionModal) {
+                rejectionModal.style.display = "none";
+            }
+            if (event.target == alertModal) {
+                alertModal.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

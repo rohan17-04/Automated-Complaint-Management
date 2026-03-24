@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusCare</title>
+  <link rel="stylesheet" href="styleformp1.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <h2>CampusCare</h2>
+  <img src="University-Logo-GIET.png" alt="university logo" />
+  <form id="loginForm" action="/login" method="POST">
+    <div class="login">
+
+      <div class="field">
+        <input type="text" name="username" placeholder="Username" required>
+      </div>
+
+      <div class="field">
+        <input type="password" id="password" name="password" placeholder="Password" required><i
+          class="fa-solid fa-eye eye-icon" id="togglePassword"></i>
+      </div>
+
+      <div class="role-selection" style="margin-bottom: 12px; padding: 8px;">
+        <label><input type="radio" name="role" value="student" checked> Student</label>
+        <label><input type="radio" name="role" value="admin"> Admin</label>
+        <label><input type="radio" name="role" value="staff"> Staff</label>
+      </div>
+
+      <div class="captcha-container" style="margin-bottom: 0px; display: flex; align-items: stretch; justify-content: space-between; gap: 8px; height: 42px;">
+        <canvas id="captchaCanvas" width="110" height="42" style="border-radius: 8px; border: 1px solid #c5d6db; cursor: pointer;" title="Click to refresh captcha"></canvas>
+        <input type="text" id="captchaAnswer" name="captchaAnswer" placeholder="Captcha Code" style="flex: 1; padding: 0 10px; border-radius: 8px; height: 42px; margin: 0;">
+      </div>
+
+      <div class="forgot-pwd" style="margin-top: 8px; margin-bottom: 12px;">
+        <a href="forgotPassword.html">Forgot Password?</a>
+      </div>
+
+      <div id="loginError" style="color:#d9534f; background: rgba(255, 255, 255, 0.8); padding: 5px; border-radius: 5px; border: 1px solid rgba(217,83,79,0.5); display:none; margin-bottom:10px; text-align:center; font-weight: bold; font-size: 14px;"></div>
+
+      <button type="submit" style="margin-top: 5px; padding: 10px 20px;">Login</button>
+
+    </div>
+  </form>
+
+  <script src="scriptformp1.js"></script>
+</body>
+
+</html>

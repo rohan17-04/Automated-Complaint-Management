@@ -1,0 +1,167 @@
+body {
+    background-image: url('giet-img2.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding-top: 50px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+h2 {
+    font-size: 33px;
+    font-weight: 610;
+    -webkit-text-fill-color: rgba(42, 42, 148, 0.68);
+    letter-spacing: 2px;
+    margin-top: -15px;
+    margin-bottom: 50px;
+    text-shadow: 0 1px 3px rgb(41, 89, 184);
+}
+
+img {
+    display: block;
+    height: 130px;
+    margin-bottom: 80px;
+
+}
+
+
+.field {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+div {
+    text-align: center;
+
+}
+
+button {
+    background: linear-gradient(135deg, #5b359e, #4689D1);
+    color: white;
+    border: none;
+    display: block;
+    margin: auto;
+    margin-right: 10px;
+    margin-top: 25px;
+    padding: 9px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 23px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+}
+
+button:hover {
+    background: linear-gradient(135deg, #582ca3, #357ABD);
+    transform: translateY(-3px);
+
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.login {
+    position: relative;
+    width: 320px;
+    margin-top: -10px;
+}
+
+.login input {
+    width: 100%;
+    padding: 10px 30px 10px 30px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0);
+    backdrop-filter: blur(20px);
+    color: #000000d8;
+}
+
+.login input:focus {
+    border-color: #4A90E2;
+    box-shadow: 0 0 8px rgba(74, 144, 226, 0.4);
+}
+
+.eye-icon {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    color: #00000088;
+    z-index: 2;
+    user-select: none;
+}
+
+.role-selection {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.role-selection label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.role-selection input[type="radio"] {
+    accent-color: #4A90E2;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+.forgot-pwd {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    padding-right: 5px;
+}
+
+.forgot-pwd a {
+    color: #4689D1;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 6px 14px;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(70, 137, 209, 0.4);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.forgot-pwd a:hover {
+    color: white;
+    background: linear-gradient(135deg, #4689D1, #5b359e);
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(70, 137, 209, 0.4);
+    text-decoration: none;
+}

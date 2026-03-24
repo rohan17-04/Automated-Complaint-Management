@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - CampusCare</title>
+  <!-- Using the same layout CSS as admin portal for consistency -->
+  <link rel="stylesheet" href="/adminPortal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .profile-stat {
+      display: inline-block;
+      margin-right: 20px;
+      padding: 15px;
+      background: #f4f6fc;
+      border-radius: 8px;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .profile-stat h4 {
+      color: #1f3c88;
+      margin-bottom: 5px;
+    }
+
+    .profile-stat span {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .complain-textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <h2>CampusCare</h2>
+    <ul>
+      <li><a href="#" onclick="showSection('dashboard')" class="active" id="nav-dashboard"><i
+            class="fa-solid fa-house"></i> Dashboard</a></li>
+      <li><a href="#" onclick="showSection('all-complaints')" id="nav-all-complaints"><i class="fa-solid fa-list"></i>
+          All Complaints</a></li>
+      <li><a href="#" onclick="showSection('profile')" id="nav-profile"><i class="fa-solid fa-user"></i> My Profile</a>
+      </li>
+      <li><a href="#" onclick="showSection('password')" id="nav-password"><i class="fa-solid fa-key"></i> Change
+          Password</a></li>
+      <li style="margin-top:20px;"><a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h1 class="portal-title">Student Portal</h1>
+
+    <!-- SECTION: DASHBOARD (New Complaint + Active) -->
+    <div id="section-dashboard" class="section active">
+      <div class="card">
+        <h3>Submit New Complaint</h3>
+        <form action="/submit-complaint" method="POST">
+          <select name="type" required
+            style="width: calc(50% - 15px); margin-right: 10px; margin-bottom: 15px; padding: 10px;">
+            <option value="" disabled selected>Select Complaint Type</option>
+            <option value="Academic">Academic</option>
+            <option value="Hostel">Hostel</option>
+            <option value="Administrative">Administrative</option>
+          </select>
+          <input type="text" name="complaintitle" placeholder="Complaint Title" required
+            style="width: calc(50% - 15px); margin-bottom: 15px; padding: 10px;">
+
+          <textarea class="complain-textarea" id="complain" name="complain" rows="6"
+            placeholder="Write your complaint here..." required></textarea>
+          <button type="submit">Submit Complaint</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Active Complaints (Pending/Assigned)</h3>
+        <table id="activeComplaintsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION: ALL COMPLAINTS -->
+    <div id="section-all-complaints" class="section">
+      <div class="card">
+        <h3>Complaint History</h3>
+        <table id="allComplaintsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Title</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Feedback</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION: MY PROFILE -->
+    <div id="section-profile" class="section">
+      <div class="card">
+        <h3>My Data</h3>
+        <div style="margin-bottom: 20px;">
+          <p><strong>Name:</strong> <span id="profName">...</span></p>
+          <p><strong>College Email:</strong> <span id="profEmail">...</span></p>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+          <div class="profile-stat">
+            <h4>Total Filed</h4>
+            <span id="statTotal">0</span>
+          </div>
+          <div class="profile-stat">
+            <h4>Completed</h4>
+            <span id="statDone">0</span>
+          </div>
+          <div class="profile-stat">
+            <h4>Rejected</h4>
+            <span id="statRejected">0</span>
+          </div>
+        </div>
+
+        <div id="updateProfileBox" style="display: none; border-top: 1px solid #eee; padding-top: 20px;">
+          <h3>Complete Your Profile</h3>
+          <p style="color:#666; margin-bottom:15px; font-size:14px;">You can only set your name and email once.</p>
+          <form id="updateProfileForm">
+            <input type="text" id="updName" placeholder="Full Name" required>
+            <input type="email" id="updEmail" placeholder="College Gmail" required>
+            <button type="submit">Save Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: CHANGE PASSWORD -->
+    <div id="section-password" class="section">
+      <div class="card">
+        <h3>Change Password</h3>
+        <form id="changePasswordForm">
+          <input type="password" id="cpOld" placeholder="Current Password" required
+            style="width: 100%; max-width: 400px; display: block; margin-bottom:15px;">
+          <input type="password" id="cpNew" placeholder="New Password" required
+            style="width: 100%; max-width: 400px; display: block; margin-bottom:15px;">
+          <input type="password" id="cpConfirm" placeholder="Confirm New Password" required
+            style="width: 100%; max-width: 400px; display: block; margin-bottom:15px;">
+          <p id="cpError" style="color:red; display:none; margin-bottom:10px;"></p>
+          <p id="cpSuccess" style="color:green; display:none; margin-bottom:10px;"></p>
+          <button type="submit">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+    <!-- REASON ALERT MODAL -->
+    <div id="reasonAlertModal" class="modal" style="display:none; position:fixed; z-index:2; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background-color:#fff; margin:15% auto; padding:20px; border:1px solid #888; width:80%; max-width:400px; border-radius:8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h3 id="reasonAlertTitle" style="margin-top:0; color:#c0392b;"><i class="fa-solid fa-circle-exclamation"></i> Rejection Reason</h3>
+            <p id="reasonAlertText" style="margin:15px 0; color:#333; line-height:1.5; background:#f9f9f9; padding:10px; border-left:3px solid #c0392b;"></p>
+            <div style="text-align:right;">
+                <button onclick="document.getElementById('reasonAlertModal').style.display='none'" style="background:#3498db; color:white; border:none; padding:8px 20px; border-radius:4px; cursor:pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REVIEW SUBMISSION MODAL -->
+    <div id="reviewModal" class="modal" style="display:none; position:fixed; z-index:3; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background-color:#fff; margin:15% auto; padding:20px; border:1px solid #888; width:80%; max-width:400px; border-radius:8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top:0; color:#333;">Submit Review</h3>
+            <p style="margin-bottom:10px; color:#555;">Rate the staff's work:</p>
+            <select id="reviewRatingInput" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; margin-bottom:15px;" required>
+                <option value="" disabled selected>Select Rating (1-5)</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Very Poor</option>
+            </select>
+            <textarea id="reviewTextInput" rows="3" placeholder="Describe what was done and what needs improvement..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:inherit; resize:vertical; margin-bottom:15px;"></textarea>
+            <div style="text-align:right;">
+                <button onclick="document.getElementById('reviewModal').style.display='none'" style="background:#e74c3c; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer; margin-right:10px;">Cancel</button>
+                <button id="submitReviewBtn" style="background:#2ecc71; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+  <script>
+    let allComplaints = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchComplaints();
+      fetchProfile();
+    });
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+      document.getElementById(`section-${id}`).classList.add('active');
+      document.querySelectorAll('.sidebar ul li a').forEach(el => el.classList.remove('active'));
+      document.getElementById(`nav-${id}`).classList.add('active');
+    }
+
+    function fetchComplaints() {
+      fetch('/api/my-complaints')
+        .then(res => res.json())
+        .then(data => {
+          allComplaints = data;
+          renderComplaints();
+        })
+        .catch(err => console.error(err));
+    }
+
+    function renderComplaints() {
+      const activeTbody = document.querySelector('#activeComplaintsTable tbody');
+      const allTbody = document.querySelector('#allComplaintsTable tbody');
+
+      activeTbody.innerHTML = '';
+      allTbody.innerHTML = '';
+
+      const activeRecords = allComplaints.filter(c => c.status === 'Pending' || c.status === 'Assigned');
+
+      if (activeRecords.length === 0) {
+        activeTbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No active complaints.</td></tr>';
+      } else {
+        activeRecords.forEach(c => {
+          activeTbody.innerHTML += `
+                        <tr>
+                            <td>${new Date(c.created_date).toLocaleDateString()}</td>
+                            <td>${c.type}</td>
+                            <td>${c.title}</td>
+                            <td class="status-${c.status.toLowerCase()}">${c.status}</td>
+                        </tr>
+                    `;
+        });
+      }
+
+      if (allComplaints.length === 0) {
+        allTbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No complaints found.</td></tr>';
+      } else {
+        allComplaints.forEach(c => {
+          let statusHtml = `<span class="status-${c.status.toLowerCase()}">${c.status}</span>`;
+          if (c.status === 'Rejected' && c.rejection_reason) {
+              const safeReason = c.rejection_reason.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+              statusHtml += `<br><small style="color:red; cursor:pointer;" onclick="showReasonModal('Rejection Reason', '${safeReason}', '#c0392b')"><i class="fa-solid fa-circle-info"></i> Reason</small>`;
+          }
+
+          let feedbackHtml = '-';
+          if (c.status === 'Done') {
+              if (c.rating) {
+                  const safeReview = c.review ? c.review.replace(/'/g, "\\'").replace(/"/g, '&quot;') : 'No comments provided.';
+                  feedbackHtml = `
+                    <span style="color:#f39c12; font-size:16px;">${'★'.repeat(c.rating)}${'☆'.repeat(5-c.rating)}</span><br>
+                    <small style="color:#3498db; cursor:pointer;" onclick="showReasonModal('Staff Feedback', '${safeReview}', '#3498db')"><i class="fa-solid fa-comment"></i> View Review</small>
+                  `;
+              } else {
+                  feedbackHtml = `<button onclick="openReviewModal(${c.id})" style="background:#2ecc71; color:white; border:none; padding:5px 10px; border-radius:4px; font-size:12px; cursor:pointer;">Give Review</button>`;
+              }
+          }
+
+          allTbody.innerHTML += `
+                        <tr>
+                            <td>${new Date(c.created_date).toLocaleDateString()}</td>
+                            <td>${c.type}</td>
+                            <td>${c.title}</td>
+                            <td>${c.description}</td>
+                            <td>${statusHtml}</td>
+                            <td>${feedbackHtml}</td>
+                        </tr>
+                    `;
+        });
+      }
+    }
+
+    function fetchProfile() {
+      fetch('/api/my-profile')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('profName').innerText = data.name || 'Not provided';
+          document.getElementById('profEmail').innerText = data.email || 'Not provided';
+
+          document.getElementById('statTotal').innerText = data.totalComplaints;
+          document.getElementById('statDone').innerText = data.doneComplaints;
+          document.getElementById('statRejected').innerText = data.rejectedComplaints;
+
+          if (!data.name || !data.email) {
+            document.getElementById('updateProfileBox').style.display = 'block';
+          } else {
+            document.getElementById('updateProfileBox').style.display = 'none';
+          }
+        })
+        .catch(err => console.error(err));
+    }
+
+    document.getElementById('updateProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('updName').value;
+      const email = document.getElementById('updEmail').value;
+
+      fetch('/api/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      }).then(async res => {
+        const msg = await res.text();
+        if (res.ok) {
+          alert("Profile updated successfully!");
+          fetchProfile();
+        } else {
+          alert("Error: " + msg);
+        }
+      });
+    });
+
+    document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const oldPassword = document.getElementById('cpOld').value;
+      const newPassword = document.getElementById('cpNew').value;
+      const confirmPassword = document.getElementById('cpConfirm').value;
+
+      const errEl = document.getElementById('cpError');
+      const successEl = document.getElementById('cpSuccess');
+
+      errEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      fetch('/api/change-password-secure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ oldPassword, newPassword, confirmPassword })
+      }).then(async res => {
+        const msg = await res.text();
+        if (res.ok) {
+          successEl.innerText = msg;
+          successEl.style.display = 'block';
+          document.getElementById('changePasswordForm').reset();
+        } else {
+          errEl.innerText = msg;
+          errEl.style.display = 'block';
+        }
+      });
+    });
+
+    function showReasonModal(title, text, colorCode) {
+        document.getElementById('reasonAlertTitle').innerHTML = `<i class="fa-solid fa-circle-info"></i> ${title}`;
+        document.getElementById('reasonAlertTitle').style.color = colorCode;
+        const alertText = document.getElementById('reasonAlertText');
+        alertText.innerHTML = text;
+        alertText.style.borderLeft = `3px solid ${colorCode}`;
+        document.getElementById('reasonAlertModal').style.display = 'block';
+    }
+
+    let pendingReviewComplaintId = null;
+    function openReviewModal(id) {
+        pendingReviewComplaintId = id;
+        document.getElementById('reviewRatingInput').value = '';
+        document.getElementById('reviewTextInput').value = '';
+        document.getElementById('reviewModal').style.display = 'block';
+    }
+
+    document.getElementById('submitReviewBtn').addEventListener('click', () => {
+        const rating = document.getElementById('reviewRatingInput').value;
+        const review = document.getElementById('reviewTextInput').value.trim();
+        if (!rating) {
+            alert("Please select a rating.");
+            return;
+        }
+        
+        fetch('/api/student/submit-review', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ complaintId: pendingReviewComplaintId, rating, review })
+        }).then(res => {
+            if (res.ok) {
+                alert("Review submitted successfully");
+                document.getElementById('reviewModal').style.display = 'none';
+                fetchComplaints(); // Refresh lists
+            } else {
+                alert("Failed to submit review");
+            }
+        });
+    });
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+        const rModal = document.getElementById('reasonAlertModal');
+        const rvwModal = document.getElementById('reviewModal');
+        if (event.target == rModal) {
+            rModal.style.display = "none";
+        }
+        if (event.target == rvwModal) {
+            rvwModal.style.display = "none";
+        }
+    }
+  </script>
+</body>
+
+</html>
